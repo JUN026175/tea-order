@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>萬德福G排 下午茶訂購單</title>
+<meta name="claude:search" content="萬德福G排蔬食炸物下午茶訂購單。同事選品項與數量、填姓名，自動計算金額，送出後會產生訂單內容傳給主揪；主揪後台可貼上同事的訂單，自動統計各品項總數量與總金額。類似團購點餐表單，不需登入。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f2f7ee; --surface:#ffffff; --ink:#1d3328; --muted:#5f7566; --line:#d9e5d3;
+  --brand:#2e7d4f; --brand-ink:#ffffff; --sale:#d4343f; --warn:#fff3c4; --warn-ink:#6b4d00;
+  --pink:#e5587b; --orange:#ee8a1f; --blue:#3b8ed8; --green:#43a35f; --cat-ink:#ffffff;
+  --shadow:0 1px 2px rgba(29,51,40,.08);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111b15; --surface:#1a281f; --ink:#e6f0e8; --muted:#9db3a3; --line:#2b3d31;
+    --brand:#5cc184; --brand-ink:#0d1f14; --sale:#ff7a82; --warn:#3c3411; --warn-ink:#f5dd8a;
+    --pink:#f07a98; --orange:#f5a54d; --blue:#6aaee8; --green:#6cc383; --cat-ink:#10200f;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111b15; --surface:#1a281f; --ink:#e6f0e8; --muted:#9db3a3; --line:#2b3d31;
+  --brand:#5cc184; --brand-ink:#0d1f14; --sale:#ff7a82; --warn:#3c3411; --warn-ink:#f5dd8a;
+  --pink:#f07a98; --orange:#f5a54d; --blue:#6aaee8; --green:#6cc383; --cat-ink:#10200f;
+  --shadow:none; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;line-height:1.55;padding-bottom:110px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px}
+h1{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:.02em;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:8px;margin:12px 0 18px}
+.tab{flex:1;padding:11px 12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.banner{background:var(--warn);color:var(--warn-ink);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:90px}
+.cat{margin-bottom:18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);overflow:hidden;box-shadow:var(--shadow)}
+.cat-h{padding:10px 16px;font-weight:900;font-size:18px;color:var(--cat-ink);letter-spacing:.04em}
+.cat-pink .cat-h{background:var(--pink)} .cat-orange .cat-h{background:var(--orange)} .cat-blue .cat-h{background:var(--blue)} .cat-green .cat-h{background:var(--green)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}
+.item.on{background:color-mix(in srgb,var(--brand) 9%,transparent)}
+.item.sub{padding-left:32px}
+.item.head .iname{font-weight:700}
+.iname{flex:1;min-width:0;font-weight:500}
+.price{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.price.sale{color:var(--sale)}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+.step button.plus{border-color:var(--brand);color:var(--brand)}
+.step button:disabled{opacity:.35;cursor:default}
+.qty{min-width:30px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:2px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar-sum{flex:1;line-height:1.3}
+.bar-sum small{display:block;color:var(--muted)}
+.bar-sum b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:900;border:0;border-radius:12px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand);padding:8px 14px}
+.btn.danger{background:transparent;color:var(--sale);border:2px solid var(--sale);padding:6px 12px;font-size:14px}
+.btn.small{padding:8px 14px;font-size:15px}
+.msg{margin:8px 0 0;font-weight:500;color:var(--brand)}
+.msg.err{color:var(--sale)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:900;font-size:18px;border-bottom:0}
+.scroll{overflow-x:auto}
+.stats{display:flex;gap:12px;margin-bottom:16px}
+.stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:24px;font-weight:900}
+.person{padding:12px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.person-h{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.person-h b{font-size:17px}
+.plist{color:var(--muted);font-size:15px;margin:2px 0 0}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+h2{font-size:19px;font-weight:900;margin:0 0 10px}
+.notice{border-left:6px solid var(--brand);background:var(--surface);border-radius:0 12px 12px 0;padding:14px 16px;margin:14px 0;font-weight:700;font-size:17px}
+.notice p{margin:4px 0}
+.hidden{display:none!important}
+.helper{color:var(--muted);font-size:15px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>萬德福G排 下午茶訂購單</h1>
+  <p class="sub">填姓名、選品項與數量，按「送出訂單」即可。</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabOrder" aria-selected="true">我要點餐</button>
+    <button class="tab" role="tab" id="tabAdmin" aria-selected="false">主揪後台</button>
+  </div>
+
+  <section id="viewOrder">
+    <div id="formPart">
+      <div class="card">
+        <label class="f" for="name">你的姓名</label>
+        <input type="text" id="name" maxlength="20" placeholder="例如：王小明" autocomplete="name">
+      </div>
+      <div id="menu"></div>
+    </div>
+
+    <div id="donePart" class="hidden">
+      <div class="card">
+        <h2 id="doneTitle">訂單已完成</h2>
+        <div class="scroll"><table id="doneTbl"></table></div>
+        <div class="notice">
+          <p>可轉帳或LINE PAY給俞均，轉帳請私訊</p>
+          <p>下午兩點送單，預計抵達時間五點（以店家作業與外送時間為主）</p>
+        </div>
+        <p class="helper">請按下方按鈕複製訂單內容，傳給俞均，主揪才能統計到你的訂單。</p>
+        <div class="tools">
+          <button class="btn small" id="copyOrder">複製訂單內容</button>
+          <button class="btn small ghost" id="backEdit">返回修改</button>
+        </div>
+        <textarea id="orderText" readonly></textarea>
+        <p class="msg" id="doneMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewAdmin" class="hidden">
+    <div class="card">
+      <h2>貼上同事的訂單</h2>
+      <p class="helper">把同事傳來的訂單內容整段貼上（可一次貼很多人，含聊天記錄也可以），系統會自動辨識。同名者以最新貼上的為準。資料只存在這個瀏覽器，換裝置或清除瀏覽資料就會消失。</p>
+      <textarea id="paste" placeholder="在這裡貼上訂單內容"></textarea>
+      <div class="tools"><button class="btn small" id="addOrders">加入統計</button></div>
+      <p class="msg" id="adminMsg"></p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>已統計人數</small><b id="stPeople">0</b></div>
+      <div class="stat"><small>品項總份數</small><b id="stCount">0</b></div>
+      <div class="stat"><small>總金額</small><b id="stTotal">$0</b></div>
+    </div>
+
+    <div class="card">
+      <h2>各品項總計（叫貨單）</h2>
+      <div class="scroll"><table id="tblItems"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>每個人的訂單</h2>
+      <div id="people"></div>
+    </div>
+
+    <div class="tools">
+      <button class="btn small" id="copySummary">複製統計摘要</button>
+      <button class="btn small danger" id="clearAll">清空全部</button>
+    </div>
+    <textarea id="summaryArea" class="hidden" rows="8" readonly></textarea>
+  </section>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="bar-sum"><small id="barCount">尚未選擇品項</small><b id="barTotal">$0</b></div>
+    <button class="btn" id="submit" disabled>送出訂單</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // 菜單：[id, 品名, [[價格原文, 金額], ...]]  依菜單圖片逐項輸入
+  var MENU = [
+    {name:"炸物系列", cls:"cat-pink", items:[
+      ["a01","海陸拼盤",[["$120/套餐全素",120]]],
+      ["a02","炸物拼盤",[["$150/套餐全素",150]]],
+      ["a03","脆G丁",[["70/份",70]]],
+      ["a04","酸辣G",[["$40/份",40]]],
+      ["a05","香酥G",[["特價80",80]]],
+      ["a06","G米花",[["特價70",70]]],
+      ["a07","臭豆腐香酥G",[["特價85",85]]],
+      ["a08","鹽酥臭豆腐",[["特價65",65]]],
+      ["a09","臭薯條",[["特價60",60]]],
+      ["a10","素G塊(全素)",[["$20/支",20]]],
+      ["a11","熱狗棒",[["$30/個",30]]],
+      ["a12","大熱狗 原/原",[["$30/支",30]]],
+      ["a13","小熱狗",[["$15/個",15]]],
+      ["a14","脆薯",[["$50/份",50]]],
+      ["a15","鹽酥G原/塔香",[["小 $65",65],["大 $120",120]]],
+      ["a16","新樺g排(碳烤)",[["$100",100]]],
+      ["a17","餘香豆腐",[["$25",25]]],
+      ["a18","全素餘柳",[["$35",35]]]
+    ]},
+    {name:"G 排類", cls:"cat-green", items:[
+      ["g01","臭豆腐G排蛋/全素",[["$80(不定時)",80]]],
+      ["g02","香G排 蛋(椒/梅)粉",[["$80",80]]],
+      ["g03","黃金G排 蛋素",[["特價110",110]]],
+      ["g04","碳烤G排 蛋/全素",[["$90",90]]],
+      ["g05","碳烤起司 蛋/全素",[["特價120",120]]],
+      ["g06","牛蒡大黑輪",[["$25/片",25]]],
+      ["g07","酥炸里G肉",[["$50/份",50]]],
+      ["g08","古早味香腸",[["$40",40]]]
+    ]},
+    {name:"炸物系列", cls:"cat-orange", items:[
+      ["b01","猴頭菇",[["$70/小份",70],["$120/大份",120]]],
+      ["b02","杏鮑菇(炸)",[["$60/大份",60],["$100/大份",100]]],
+      ["b03","袖珍菇/金針菇",[["$60/小份",60],["$100/大份",100]]],
+      ["b04","炸綜合菇",[["特價150",150]]],
+      ["b05","天婦羅(蛋素)",[["$15/片",15]]],
+      ["b06","黑輪(全素)",[["$15/片",15]]],
+      ["b07","炸豆腐",[["$60/份",60]]],
+      ["b08","豆乾",[["$20/個",20]]],
+      ["b09","(炸豆包)(生豆包)",[["$25/片",25]]],
+      ["b10","百頁豆腐",[["$30/份",30]]],
+      ["b11","全素餘(魚柳)",[["$35/個",35]]],
+      ["b12","蚵仔酥",[["$40/串",40]]],
+      ["b13","*花枝丸*",[["$40/串",40]]],
+      ["b14","花枝圈",[["$10/個",10]]],
+      ["b15","麵腸",[["$25/條",25]]]
+    ]},
+    {name:"炸物系列", cls:"cat-blue", items:[
+      ["c01","芋籤",[["$25/個",25]]],
+      ["c02","黃金球",[["$25/個",25]]],
+      ["c03","麻吉芋丸(甜)",[["$20/個",20]]],
+      ["c04","香菇丸",[["$30/份(3個)",30]]],
+      ["c05","三角薯餅全素",[["$25/組",25]]],
+      ["c06","四方薯餅",[["特價25/片",25]]],
+      ["c07","*糯米腸*(手工)",[["$60/份",60]]],
+      ["c08","地瓜(椒/梅)粉",[["$60/份",60]]]
+    ]},
+    {name:"另加單點 新品!", cls:"cat-pink", items:[
+      ["d01","牛蒡大黑輪",[["$25/片",25]]],
+      ["d02","酥炸里G肉",[["$50/份",50]]]
+    ]}
+  ];
+
+  var LINES = {}, ORDER = []; // key -> {name,label,price,multi}
+  MENU.forEach(function(c){ c.items.forEach(function(it){
+    it[2].forEach(function(o,i){
+      var key=it[0]+"."+i;
+      LINES[key]={name:it[1],label:o[0],price:o[1],multi:it[2].length>1};
+      ORDER.push(key);
+    });
+  });});
+  function lineName(k){ var l=LINES[k]; return l.multi? l.name+" "+l.label : l.name; }
+
+  function $(id){return document.getElementById(id)}
+  function h(tag,props,kids){
+    var e=document.createElement(tag); props=props||{};
+    for(var k in props){ if(k==="text") e.textContent=props[k]; else if(k==="class") e.className=props[k]; else e.setAttribute(k,props[k]); }
+    (kids||[]).forEach(function(c){ if(c) e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+    return e;
+  }
+  function money(n){ return "$"+n.toLocaleString("en-US"); }
+  function calc(q){ var t=0,c=0; for(var k in q){ if(LINES[k]){ t+=LINES[k].price*q[k]; c+=q[k]; } } return {total:t,count:c}; }
+  function flash(id,text,err){ var el=$(id); el.textContent=text; el.className="msg"+(err?" err":""); }
+  function copyText(t,ta,msgId,okText){
+    ta.value=t;
+    function manual(){ ta.classList.remove("hidden"); ta.select(); flash(msgId,"請從文字框手動全選複製。",true); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){flash(msgId,okText)},manual);
+    } else manual();
+  }
+
+  // ---------- 點餐 ----------
+  var qty={}, rows={};
+  function renderMenu(){
+    var root=$("menu");
+    MENU.forEach(function(cat){
+      var box=h("div",{class:"cat "+cat.cls},[h("div",{class:"cat-h",text:cat.name})]);
+      cat.items.forEach(function(it){
+        var multi=it[2].length>1;
+        if(multi) box.appendChild(h("div",{class:"item head"},[h("div",{class:"iname",text:it[1]})]));
+        it[2].forEach(function(o,i){
+          var key=it[0]+"."+i;
+          var minus=h("button",{type:"button","aria-label":"減少 "+lineName(key),text:"−"});
+          var plus=h("button",{type:"button",class:"plus","aria-label":"增加 "+lineName(key),text:"+"});
+          var q=h("span",{class:"qty",text:"0"});
+          var sale=o[0].indexOf("特價")===0;
+          var row=h("div",{class:"item"+(multi?" sub":"")},[
+            multi? h("div",{class:"iname"}) : h("div",{class:"iname",text:it[1]}),
+            h("div",{class:"price"+(sale?" sale":""),text:o[0]}),
+            h("div",{class:"step"},[minus,q,plus])
+          ]);
+          minus.onclick=function(){ setQty(key,(qty[key]||0)-1); };
+          plus.onclick=function(){ setQty(key,(qty[key]||0)+1); };
+          rows[key]={row:row,q:q,minus:minus};
+          box.appendChild(row);
+        });
+      });
+      root.appendChild(box);
+    });
+  }
+  function paint(key){ var r=rows[key],n=qty[key]||0; r.q.textContent=n; r.minus.disabled=n===0; r.row.classList.toggle("on",n>0); }
+  function setQty(key,n){ n=Math.max(0,Math.min(99,n)); if(n===0) delete qty[key]; else qty[key]=n; paint(key); updateBar(); }
+  function updateBar(){
+    var s=calc(qty);
+    $("barTotal").textContent=money(s.total);
+    $("barCount").textContent=s.count?("共 "+s.count+" 份"):"尚未選擇品項";
+    $("submit").disabled = s.count===0 || !$("name").value.trim();
+  }
+  $("name").addEventListener("input",updateBar);
+
+  function cleanName(s){ return s.replace(/[|\r\n]/g," ").trim().slice(0,20); }
+  function buildOrderText(name,q){
+    var s=calc(q), out=["【萬德福G排訂單】","姓名："+name];
+    ORDER.forEach(function(k){ if(q[k]) out.push(lineName(k)+" × "+q[k]+"　"+money(LINES[k].price*q[k])); });
+    out.push("合計 "+s.count+" 份，"+money(s.total));
+    out.push("WDF|"+name+"|"+ORDER.filter(function(k){return q[k]}).map(function(k){return k+":"+q[k]}).join(","));
+    return out.join("\n");
+  }
+  $("submit").onclick=function(){
+    var name=cleanName($("name").value); if(!name||!calc(qty).count) return;
+    var s=calc(qty);
+    $("doneTitle").textContent=name+" 的訂單已完成";
+    var t=$("doneTbl"); t.textContent="";
+    t.appendChild(h("thead",{},[h("tr",{},[h("th",{text:"品項"}),h("th",{class:"n",text:"數量"}),h("th",{class:"n",text:"金額"})])]));
+    var tb=h("tbody");
+    ORDER.forEach(function(k){ if(qty[k]) tb.appendChild(h("tr",{},[h("td",{text:lineName(k)}),h("td",{class:"n",text:String(qty[k])}),h("td",{class:"n",text:money(LINES[k].price*qty[k])})])); });
+    t.appendChild(tb);
+    t.appendChild(h("tfoot",{},[h("tr",{},[h("td",{text:"合計"}),h("td",{class:"n",text:String(s.count)}),h("td",{class:"n",text:money(s.total)})])]));
+    $("orderText").value=buildOrderText(name,qty);
+    $("orderText").classList.remove("hidden"); $("doneMsg").textContent="";
+    $("formPart").classList.add("hidden"); $("donePart").classList.remove("hidden"); $("bar").classList.add("hidden");
+    window.scrollTo(0,0);
+  };
+  $("copyOrder").onclick=function(){ copyText($("orderText").value,$("orderText"),"doneMsg","已複製，請貼給俞均。"); };
+  $("backEdit").onclick=function(){
+    $("donePart").classList.add("hidden"); $("formPart").classList.remove("hidden"); $("bar").classList.remove("hidden");
+  };
+
+  // ---------- 主揪後台 ----------
+  var STORE="wdf_orders_v1", orders=[]; // {name, q}
+  function load(){ try{ var r=localStorage.getItem(STORE); if(r){ var a=JSON.parse(r); if(Array.isArray(a)) orders=a; } }catch(e){} }
+  function save(){ try{ localStorage.setItem(STORE,JSON.stringify(orders)); }catch(e){ flash("adminMsg","此瀏覽器無法儲存資料，關閉頁面後統計會消失，請先複製統計摘要。",true); } }
+
+  $("addOrders").onclick=function(){
+    var text=$("paste").value, re=/WDF\|([^|\r\n]{1,20})\|([a-z0-9.:,]*)/g, m, added=0, bad=0;
+    while((m=re.exec(text))){
+      var q={}, ok=true;
+      m[2].split(",").forEach(function(p){
+        if(!p) return; var kv=p.split(":"), n=parseInt(kv[1],10);
+        if(LINES[kv[0]] && n>0 && n<=99) q[kv[0]]=n; else ok=false;
+      });
+      if(!ok||!Object.keys(q).length){ bad++; continue; }
+      var name=m[1].trim(), idx=-1;
+      orders.forEach(function(o,i){ if(o.name===name) idx=i; });
+      if(idx>=0) orders[idx]={name:name,q:q}; else orders.push({name:name,q:q});
+      added++;
+    }
+    if(!added && !bad){ flash("adminMsg","沒有找到訂單內容，請確認貼上的是同事複製的完整訂單。",true); return; }
+    save(); $("paste").value=""; renderAdmin();
+    flash("adminMsg","已加入 "+added+" 筆訂單"+(bad?("，另有 "+bad+" 筆內容無法辨識"):"")+"。",bad&&!added);
+  };
+
+  function renderAdmin(){
+    var agg={}, tp=orders.length, tc=0, tt=0;
+    orders.forEach(function(o){ var s=calc(o.q); tc+=s.count; tt+=s.total; for(var k in o.q){ if(LINES[k]) agg[k]=(agg[k]||0)+o.q[k]; } });
+    $("stPeople").textContent=tp; $("stCount").textContent=tc; $("stTotal").textContent=money(tt);
+
+    var t=$("tblItems"); t.textContent="";
+    var keys=ORDER.filter(function(k){return agg[k]});
+    if(!keys.length){ t.appendChild(h("tbody",{},[h("tr",{},[h("td",{class:"empty",text:"還沒有統計任何訂單"})])])); }
+    else{
+      t.appendChild(h("thead",{},[h("tr",{},[h("th",{text:"品項"}),h("th",{class:"n",text:"單價"}),h("th",{class:"n",text:"數量"}),h("th",{class:"n",text:"小計"})])]));
+      var tb=h("tbody");
+      keys.forEach(function(k){ tb.appendChild(h("tr",{},[h("td",{text:lineName(k)}),h("td",{class:"n",text:money(LINES[k].price)}),h("td",{class:"n",text:String(agg[k])}),h("td",{class:"n",text:money(LINES[k].price*agg[k])})])); });
+      t.appendChild(tb);
+      t.appendChild(h("tfoot",{},[h("tr",{},[h("td",{text:"合計"}),h("td"),h("td",{class:"n",text:String(tc)}),h("td",{class:"n",text:money(tt)})])]));
+    }
+
+    var pl=$("people"); pl.textContent="";
+    if(!orders.length) pl.appendChild(h("div",{class:"empty",text:"還沒有統計任何訂單"}));
+    orders.forEach(function(o,i){
+      var s=calc(o.q);
+      var list=ORDER.filter(function(k){return o.q[k]}).map(function(k){return lineName(k)+"×"+o.q[k]}).join("、");
+      var del=h("button",{type:"button",class:"btn danger",text:"刪除"});
+      del.onclick=function(){
+        if(del.dataset.arm!=="1"){ del.dataset.arm="1"; del.textContent="再按一次確認"; setTimeout(function(){ del.dataset.arm=""; del.textContent="刪除"; },3000); return; }
+        orders.splice(i,1); save(); renderAdmin();
+      };
+      pl.appendChild(h("div",{class:"person"},[
+        h("div",{class:"person-h"},[h("b",{text:o.name+"　"+money(s.total)}),del]),
+        h("p",{class:"plist",text:list})
+      ]));
+    });
+  }
+  $("copySummary").onclick=function(){
+    var agg={}, tc=0, tt=0, out=["萬德福G排 訂單統計","","【各品項總計】"];
+    orders.forEach(function(o){ var s=calc(o.q); tc+=s.count; tt+=s.total; for(var k in o.q){ if(LINES[k]) agg[k]=(agg[k]||0)+o.q[k]; } });
+    ORDER.forEach(function(k){ if(agg[k]) out.push(lineName(k)+" × "+agg[k]+"　"+money(LINES[k].price*agg[k])); });
+    out.push("合計 "+tc+" 份，"+money(tt),"","【每個人】");
+    orders.forEach(function(o){ out.push(o.name+" "+money(calc(o.q).total)+"："+ORDER.filter(function(k){return o.q[k]}).map(function(k){return lineName(k)+"×"+o.q[k]}).join("、")); });
+    copyText(out.join("\n"),$("summaryArea"),"adminMsg","已複製統計摘要。");
+  };
+  $("clearAll").onclick=function(){
+    var b=$("clearAll");
+    if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="再按一次確認清空"; setTimeout(function(){ b.dataset.arm=""; b.textContent="清空全部"; },3000); return; }
+    orders=[]; save(); renderAdmin(); b.dataset.arm=""; b.textContent="清空全部";
+  };
+
+  // ---------- 分頁 ----------
+  function tab(admin){
+    $("tabOrder").setAttribute("aria-selected",String(!admin));
+    $("tabAdmin").setAttribute("aria-selected",String(admin));
+    $("viewOrder").classList.toggle("hidden",admin);
+    $("viewAdmin").classList.toggle("hidden",!admin);
+    $("bar").classList.toggle("hidden",admin || !$("donePart").classList.contains("hidden"));
+  }
+  $("tabOrder").onclick=function(){tab(false)};
+  $("tabAdmin").onclick=function(){tab(true)};
+
+  renderMenu(); load(); renderAdmin(); updateBar();
+})();
+</script>
+</body>
+</html>
